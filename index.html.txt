@@ -1,0 +1,61 @@
+import { useState, useEffect } from "react";
+
+export default function MathBounceGame() {
+  const [ballY, setBallY] = useState(0);
+  const [velocity, setVelocity] = useState(0);
+  const [question, setQuestion] = useState(generateQuestion());
+  const [score, setScore] = useState(0);
+  const [input, setInput] = useState("");
+
+  function generateQuestion() {
+    const a = Math.floor(Math.random() * 10);
+    const b = Math.floor(Math.random() * 10);
+    return { text: `${a} + ${b}`, answer: a + b };
+  }
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setBallY((y) => Math.max(0, y + velocity));
+      setVelocity((v) => v - 0.5);
+    }, 30);
+    return () => clearInterval(interval);
+  }, [velocity]);
+
+  function handleJump() {
+    if (parseInt(input) === question.answer) {
+      setVelocity(8);
+      setScore(score + 1);
+      setQuestion(generateQuestion());
+      setInput("");
+    } else {
+      alert("Feil svar! Prøv igjen 😄");
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-center justify-center h-screen bg-blue-100">
+      <h1 className="text-2xl font-bold mb-4">Math Bounce 🎮</h1>
+      <div className="mb-2">Score: {score}</div>
+      <div className="mb-4 text-xl">{question.text}</div>
+      <input
+        className="border p-2 mb-2"
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+        placeholder="Svar her"
+      />
+      <button
+        onClick={handleJump}
+        className="bg-green-500 text-white px-4 py-2 rounded-2xl shadow"
+      >
+        Hopp!
+      </button>
+
+      <div className="relative w-64 h-64 bg-white border mt-6 overflow-hidden">
+        <div
+          className="absolute w-6 h-6 bg-red-500 rounded-full"
+          style={{ bottom: ballY }}
+        />
+      </div>
+    </div>
+  );
+}
